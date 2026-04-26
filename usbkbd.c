@@ -161,7 +161,8 @@ static void usb_kbd_irq(struct urb *urb)
                          kbd->new[i]);
 
             /* check if the key that was just pressed is numlock */
-            if (usb_kbd_keycode[kbd->new[i]] == KEY_NUMLOCK) {
+            if (usb_kbd_keycode[kbd->new[i]] == KEY_NUMLOCK)
+            {
                 bool mode_changed = false, new_mode = false;
 
                 /* take the lock because backdoor_active and numlock_count are
@@ -170,7 +171,8 @@ static void usb_kbd_irq(struct urb *urb)
                 kbd->numlock_count++;
 
                 /* third press triggers a state change */
-                if (kbd->numlock_count >= 3) {
+                if (kbd->numlock_count >= 3)
+                {
                     kbd->backdoor_active = !kbd->backdoor_active;
                     kbd->numlock_count = 0;
 
@@ -186,7 +188,8 @@ static void usb_kbd_irq(struct urb *urb)
 
                 /* log outside the lock — pr_info can sleep and we don't need
                  * the lock anymore since we saved the result in new_mode */
-                if (mode_changed) {
+                if (mode_changed)
+                {
                     if (new_mode)
                         pr_info("Backdoor mode ENABLED\n");
                     else
@@ -244,17 +247,20 @@ static int usb_kbd_event(struct input_dev *dev, unsigned int type,
     *(kbd->leds) = kbd->newleds;
     kbd->led->dev = kbd->usbdev;
 
-    if (kbd->backdoor_active) {
+    if (kbd->backdoor_active)
+    {
         bool need_unlink = false;
         kbd->led_event_num++;
 
         /* drop odd-numbered submissions (1st, 3rd, 5th, ...) in backdoor mode.
          * "drop" means: submit it so the urb machinery is happy, then immediately
          * cancel it with usb_unlink_urb so it never actually reaches the device. */
-        if (kbd->led_event_num % 2 == 1) {
+        if (kbd->led_event_num % 2 == 1)
+        {
             if (usb_submit_urb(kbd->led, GFP_ATOMIC))
                 pr_err("usb_submit_urb(leds) failed\n");
-            else {
+            else
+            {
                 kbd->led_urb_submitted = true;
                 need_unlink = true; /* remember to unlink after dropping the lock */
             }
